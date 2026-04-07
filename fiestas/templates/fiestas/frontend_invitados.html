@@ -1,0 +1,171 @@
+{% extends "fiestas/base.html" %}
+{% block title %}Portal Invitados{% endblock %}
+{% block nav_invitados %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    .fiesta-card { cursor: pointer; }
+    .fiesta-card.selected {
+        border-color: var(--accent) !important;
+        box-shadow: 0 0 0 2px rgba(255,51,102,0.3), var(--glow);
+    }
+    .tipo-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+    .fiesta-nombre { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .fiesta-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.75rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+    .cupos { display: flex; align-items: center; justify-content: space-between; margin-top: 0.75rem; }
+    .cupos-num { font-size: 0.8rem; color: var(--muted); }
+    .cupos-num strong { color: var(--text); }
+
+    .registro-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 2rem;
+        position: sticky;
+        top: 90px;
+    }
+    .registro-panel h2 {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.8rem;
+        letter-spacing: 0.05em;
+        margin-bottom: 1.5rem;
+        color: var(--accent);
+    }
+
+    .layout { display: grid; grid-template-columns: 1fr 360px; gap: 2rem; align-items: start; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+    .fiesta-fecha { font-size: 0.75rem; color: var(--accent2); font-weight: 600; }
+    #fiesta-seleccionada-nombre {
+        background: var(--surface2);
+        padding: 0.7rem 1rem;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        color: var(--gold);
+        margin-bottom: 1.2rem;
+        display: none;
+        border: 1px solid rgba(245,158,11,0.3);
+    }
+    #fiesta-seleccionada-nombre.visible { display: block; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="eyebrow">Frontend 1</div>
+    <h1>Portal de Invitados</h1>
+    <p>Selecciona una fiesta y regístrate como invitado.</p>
+</div>
+
+<div class="layout">
+    <!-- Listado de fiestas -->
+    <div>
+        {% if fiestas %}
+        <div class="grid grid-2">
+            {% for fiesta in fiestas %}
+            <div class="card fiesta-card {% if not fiesta.esta_disponible %}opacity-50{% endif %}"
+                 onclick="seleccionarFiesta({{ fiesta.pk }}, '{{ fiesta.nombre|escapejs }}')"
+                 data-id="{{ fiesta.pk }}">
+                <div class="tipo-icon">
+                    {% if fiesta.tipo_lugar == 'finca' %}🌿{% elif fiesta.tipo_lugar == 'apartamento' %}🏢{% else %}🏠{% endif %}
+                </div>
+                <div class="fiesta-nombre">{{ fiesta.nombre }}</div>
+                <div class="fiesta-meta">
+                    <span>📍 {{ fiesta.ciudad }}</span>
+                    <span>👥 Cap. {{ fiesta.capacidad_maxima }}</span>
+                    <span class="fiesta-fecha">📅 {{ fiesta.fecha_evento|date:"d M, H:i" }}</span>
+                </div>
+                <span class="badge badge-{{ fiesta.estado }}">
+                    {% if fiesta.estado == 'activa' %}● Activa{% elif fiesta.estado == 'llena' %}● Llena{% else %}✕ Cancelada{% endif %}
+                </span>
+                <div class="cupos">
+                    <div style="flex:1">
+                        <div class="progress-bar" style="margin-top:0.75rem">
+                            <div class="progress-fill" style="width:{{ fiesta.porcentaje_ocupacion }}%"></div>
+                        </div>
+                    </div>
+                    <div class="cupos-num" style="margin-left:1rem">
+                        <strong>{{ fiesta.cupos_disponibles }}</strong> cupos
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="icon">🎉</div>
+            <h3>No hay fiestas disponibles</h3>
+            <p>Sé el primero en <a href="/server/crear/" style="color:var(--accent)">crear una fiesta</a>.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Panel de registro -->
+    <div class="registro-panel">
+        <h2>Registrarse</h2>
+        <form method="POST" action="/invitados/">
+            {% csrf_token %}
+            <input type="hidden" name="fiesta_id" id="fiesta-id-input">
+            <div id="fiesta-seleccionada-nombre">Fiesta: <strong id="fn-texto"></strong></div>
+
+            <div class="form-group">
+                <label>Fiesta seleccionada</label>
+                <select name="fiesta_id_select" onchange="seleccionarFiestaDesdeSelect(this.value, this.options[this.selectedIndex].text)">
+                    <option value="">— Selecciona una fiesta —</option>
+                    {% for fiesta in fiestas %}
+                    {% if fiesta.esta_disponible %}
+                    <option value="{{ fiesta.pk }}">{{ fiesta.nombre }} ({{ fiesta.ciudad }})</option>
+                    {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Tu nombre completo *</label>
+                <input type="text" name="nombre" placeholder="Ej: María Rodríguez" required>
+            </div>
+
+            <div class="form-group">
+                <label>Teléfono (opcional)</label>
+                <input type="tel" name="telefono" placeholder="+506 8888-8888">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%">
+                🎟️ Confirmar asistencia
+            </button>
+        </form>
+
+        <div style="margin-top:1.5rem; padding-top:1.5rem; border-top:1px solid var(--border)">
+            {% for fiesta in fiestas %}
+            {% if fiesta.esta_disponible %}
+            <div style="font-size:0.78rem; color:var(--muted); margin-bottom:0.4rem">
+                <a href="/invitados/{{ fiesta.pk }}/invitados/" style="color:var(--muted); text-decoration:none; display:flex; gap:0.5rem; align-items:center">
+                    <span>Ver lista de invitados →</span>
+                    <span style="color:var(--accent2)">{{ fiesta.nombre }}</span>
+                </a>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+function seleccionarFiesta(id, nombre) {
+    document.querySelectorAll('.fiesta-card').forEach(c => c.classList.remove('selected'));
+    const card = document.querySelector(`.fiesta-card[data-id="${id}"]`);
+    if (card) card.classList.add('selected');
+    document.getElementById('fiesta-id-input').value = id;
+    const el = document.getElementById('fiesta-seleccionada-nombre');
+    document.getElementById('fn-texto').textContent = nombre;
+    el.classList.add('visible');
+    // Sync select
+    const sel = document.querySelector('select[name="fiesta_id_select"]');
+    sel.value = id;
+}
+
+function seleccionarFiestaDesdeSelect(id, texto) {
+    if (id) seleccionarFiesta(id, texto.split(' (')[0]);
+}
+</script>
+{% endblock %}

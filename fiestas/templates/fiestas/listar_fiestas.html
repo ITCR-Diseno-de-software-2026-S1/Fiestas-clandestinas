@@ -1,0 +1,82 @@
+{% extends "fiestas/base.html" %}
+{% block title %}Gestión de Fiestas{% endblock %}
+{% block nav_server %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    .actions-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; }
+    .table-wrap { background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+    table { width:100%; border-collapse:collapse; }
+    th { padding:0.9rem 1.2rem; text-align:left; font-size:0.72rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); background:var(--surface2); border-bottom:1px solid var(--border); }
+    td { padding:1rem 1.2rem; border-bottom:1px solid var(--border); font-size:0.88rem; vertical-align:middle; }
+    tr:last-child td { border-bottom:none; }
+    tr:hover td { background:rgba(255,255,255,0.02); }
+    .td-nombre { font-weight:600; }
+    .ocupacion { display:flex; align-items:center; gap:0.6rem; }
+    .mini-bar { width:80px; height:4px; background:var(--surface2); border-radius:999px; overflow:hidden; }
+    .mini-fill { height:100%; background:linear-gradient(90deg,var(--accent2),var(--accent)); border-radius:999px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="actions-bar">
+    <div class="page-header" style="margin:0;border:0;padding:0">
+        <div class="eyebrow">Servidor</div>
+        <h1>Gestión de Fiestas</h1>
+    </div>
+    <a href="/server/crear/" class="btn btn-primary">+ Nueva Fiesta</a>
+</div>
+
+{% if fiestas %}
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Nombre</th>
+                <th>Lugar</th>
+                <th>Ciudad</th>
+                <th>Fecha</th>
+                <th>Ocupación</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fiesta in fiestas %}
+            <tr>
+                <td style="color:var(--muted)">{{ fiesta.pk }}</td>
+                <td class="td-nombre">{{ fiesta.nombre }}</td>
+                <td>{{ fiesta.tipo_lugar|capfirst }}</td>
+                <td>{{ fiesta.ciudad }}</td>
+                <td style="font-size:0.8rem;color:var(--muted)">{{ fiesta.fecha_evento|date:"d/m/Y H:i" }}</td>
+                <td>
+                    <div class="ocupacion">
+                        <div class="mini-bar">
+                            <div class="mini-fill" style="width:{{ fiesta.porcentaje_ocupacion }}%"></div>
+                        </div>
+                        <span style="font-size:0.8rem;color:var(--muted)">
+                            {{ fiesta.invitados_confirmados }}/{{ fiesta.capacidad_maxima }}
+                        </span>
+                    </div>
+                </td>
+                <td><span class="badge badge-{{ fiesta.estado }}">{{ fiesta.estado|capfirst }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="icon">🎉</div>
+    <h3>No hay fiestas registradas</h3>
+    <p><a href="/server/crear/" style="color:var(--accent)">Crea la primera fiesta</a></p>
+</div>
+{% endif %}
+
+<div style="margin-top:2rem; padding:1.5rem; background:var(--surface); border:1px solid var(--border); border-radius:12px;">
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:0.5rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase">Endpoints API REST</p>
+    <code style="font-size:0.88rem;color:var(--accent)">GET /api/fiestas</code>
+    <span style="color:var(--muted);margin:0 1rem">·</span>
+    <code style="font-size:0.88rem;color:var(--accent2)">POST /api/fiestas</code>
+</div>
+{% endblock %}

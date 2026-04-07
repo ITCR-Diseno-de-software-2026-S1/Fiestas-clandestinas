@@ -1,0 +1,59 @@
+{% extends "fiestas/base.html" %}
+{% block title %}Invitados · {{ fiesta.nombre }}{% endblock %}
+{% block nav_invitados %}active{% endblock %}
+{% block content %}
+<div style="margin-bottom:1.5rem">
+    <a href="/invitados/" class="btn btn-ghost" style="font-size:0.82rem">← Volver</a>
+</div>
+
+<div class="page-header">
+    <div class="eyebrow">Lista de invitados</div>
+    <h1>{{ fiesta.nombre }}</h1>
+    <p>📍 {{ fiesta.direccion }}, {{ fiesta.ciudad }} &nbsp;·&nbsp; 📅 {{ fiesta.fecha_evento|date:"d M Y H:i" }}</p>
+</div>
+
+<div style="display:flex; gap:1rem; margin-bottom:2rem; flex-wrap:wrap">
+    <div class="card" style="flex:1;min-width:160px;text-align:center">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:var(--accent)">{{ invitados|length }}</div>
+        <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;font-weight:600">Confirmados</div>
+    </div>
+    <div class="card" style="flex:1;min-width:160px;text-align:center">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:var(--accent2)">{{ fiesta.cupos_disponibles }}</div>
+        <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;font-weight:600">Cupos libres</div>
+    </div>
+    <div class="card" style="flex:1;min-width:160px;text-align:center">
+        <span class="badge badge-{{ fiesta.estado }}" style="font-size:0.85rem">{{ fiesta.estado|capfirst }}</span>
+    </div>
+</div>
+
+{% if invitados %}
+<div class="table-wrap" style="background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden">
+    <table style="width:100%;border-collapse:collapse">
+        <thead>
+            <tr>
+                <th style="padding:0.9rem 1.2rem;text-align:left;font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);background:var(--surface2);border-bottom:1px solid var(--border)">#</th>
+                <th style="padding:0.9rem 1.2rem;text-align:left;font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);background:var(--surface2);border-bottom:1px solid var(--border)">Nombre</th>
+                <th style="padding:0.9rem 1.2rem;text-align:left;font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);background:var(--surface2);border-bottom:1px solid var(--border)">Teléfono</th>
+                <th style="padding:0.9rem 1.2rem;text-align:left;font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);background:var(--surface2);border-bottom:1px solid var(--border)">Registrado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for inv in invitados %}
+            <tr>
+                <td style="padding:1rem 1.2rem;border-bottom:1px solid var(--border);color:var(--muted)">{{ forloop.counter }}</td>
+                <td style="padding:1rem 1.2rem;border-bottom:1px solid var(--border);font-weight:600">{{ inv.nombre }}</td>
+                <td style="padding:1rem 1.2rem;border-bottom:1px solid var(--border);color:var(--muted)">{{ inv.telefono|default:"—" }}</td>
+                <td style="padding:1rem 1.2rem;border-bottom:1px solid var(--border);color:var(--muted);font-size:0.8rem">{{ inv.fecha_registro|date:"d/m H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="icon">👥</div>
+    <h3>Aún no hay invitados</h3>
+    <p><a href="/invitados/" style="color:var(--accent)">Registrar el primero</a></p>
+</div>
+{% endif %}
+{% endblock %}

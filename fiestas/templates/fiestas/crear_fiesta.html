@@ -1,0 +1,87 @@
+{% extends "fiestas/base.html" %}
+{% block title %}Crear Fiesta{% endblock %}
+{% block nav_server %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-card {
+        max-width: 680px;
+        margin: 0 auto;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 2.5rem;
+    }
+    .form-card h2 {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 2rem;
+        letter-spacing: 0.05em;
+        color: var(--accent);
+        margin-bottom: 2rem;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media(max-width:600px){ .form-row { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:1.5rem">
+    <a href="/server/" class="btn btn-ghost" style="font-size:0.82rem">← Volver a la lista</a>
+</div>
+
+<div class="form-card">
+    <h2>🎉 Nueva Fiesta</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-row">
+            <div class="form-group" style="grid-column:1/-1">
+                <label>Nombre de la fiesta *</label>
+                <input type="text" name="nombre" value="{{ datos.nombre|default:'' }}" placeholder="Ej: La Gran Rumba de Fin de Año" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Descripción</label>
+            <textarea name="descripcion" rows="2" placeholder="Describe el ambiente, qué se espera...">{{ datos.descripcion|default:'' }}</textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Dirección *</label>
+                <input type="text" name="direccion" value="{{ datos.direccion|default:'' }}" placeholder="Calle 15, casa #3" required>
+            </div>
+            <div class="form-group">
+                <label>Ciudad *</label>
+                <input type="text" name="ciudad" value="{{ datos.ciudad|default:'' }}" placeholder="San José" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Tipo de lugar</label>
+                <select name="tipo_lugar">
+                    <option value="casa" {% if datos.tipo_lugar == 'casa' %}selected{% endif %}>🏠 Casa</option>
+                    <option value="finca" {% if datos.tipo_lugar == 'finca' %}selected{% endif %}>🌿 Finca</option>
+                    <option value="apartamento" {% if datos.tipo_lugar == 'apartamento' %}selected{% endif %}>🏢 Apartamento</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Capacidad máxima *</label>
+                <input type="number" name="capacidad_maxima" value="{{ datos.capacidad_maxima|default:'30' }}" min="1" max="500" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Fecha y hora del evento *</label>
+            <input type="datetime-local" name="fecha_evento" value="{{ datos.fecha_evento|default:'' }}" required>
+        </div>
+
+        <div style="display:flex; gap:1rem; margin-top:0.5rem">
+            <button type="submit" class="btn btn-primary" style="flex:1">🎉 Publicar Fiesta</button>
+            <a href="/server/" class="btn btn-ghost">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

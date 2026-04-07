@@ -1,0 +1,81 @@
+[
+{
+  "model": "fiestas.fiesta",
+  "pk": 1,
+  "fields": {
+    "nombre": "La Finca del Terror",
+    "descripcion": "Rumba en finca con piscina.",
+    "direccion": "Km 5, Carretera a Santa Ana",
+    "ciudad": "San José",
+    "tipo_lugar": "finca",
+    "capacidad_maxima": 50,
+    "invitados_confirmados": 0,
+    "estado": "activa",
+    "fecha_evento": "2026-04-13T23:41:25.072Z",
+    "fecha_creacion": "2026-04-06T23:41:25.076Z",
+    "fecha_actualizacion": "2026-04-06T23:41:25.076Z"
+  }
+},
+{
+  "model": "fiestas.fiesta",
+  "pk": 2,
+  "fields": {
+    "nombre": "Rooftop Clandestino",
+    "descripcion": "Vista al volcán.",
+    "direccion": "Calle 42, Edif. Mirador, Piso 12",
+    "ciudad": "Cartago",
+    "tipo_lugar": "apartamento",
+    "capacidad_maxima": 25,
+    "invitados_confirmados": 0,
+    "estado": "activa",
+    "fecha_evento": "2026-04-09T23:41:25.119Z",
+    "fecha_creacion": "2026-04-06T23:41:25.120Z",
+    "fecha_actualizacion": "2026-04-06T23:41:25.120Z"
+  }
+},
+{
+  "model": "fiestas.fiesta",
+  "pk": 3,
+  "fields": {
+    "nombre": "Casa de la Playa",
+    "descripcion": "A 100m del mar.",
+    "direccion": "Playa Hermosa, frente al kiosco azul",
+    "ciudad": "Guanacaste",
+    "tipo_lugar": "casa",
+    "capacidad_maxima": 40,
+    "invitados_confirmados": 1,
+    "estado": "activa",
+    "fecha_evento": "2026-04-20T23:41:25.128Z",
+    "fecha_creacion": "2026-04-06T23:41:25.128Z",
+    "fecha_actualizacion": "2026-04-06T23:41:25.128Z"
+  }
+},
+{
+  "model": "fiestas.fiesta",
+  "pk": 4,
+  "fields": {
+    "nombre": "Test Automatico",
+    "descripcion": "",
+    "direccion": "Calle 1",
+    "ciudad": "Heredia",
+    "tipo_lugar": "casa",
+    "capacidad_maxima": 10,
+    "invitados_confirmados": 0,
+    "estado": "activa",
+    "fecha_evento": "2026-04-11T23:41:33.252Z",
+    "fecha_creacion": "2026-04-06T23:41:33.253Z",
+    "fecha_actualizacion": "2026-04-06T23:41:33.253Z"
+  }
+},
+{
+  "model": "fiestas.invitado",
+  "pk": 1,
+  "fields": {
+    "fiesta": 3,
+    "nombre": "Juan Pérez",
+    "telefono": "8888-0000",
+    "fecha_registro": "2026-04-06T23:41:33.266Z",
+    "confirmado": true
+  }
+}
+]
